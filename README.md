@@ -17,6 +17,95 @@ The tool relies on usual socket functions, it does not deal with low-level TCP/I
 * Optionally showing a nice diff for mismatches in the data.
 * Full session is not cached in memory, recording and replaying streams the data to/from file.
 
+## Example session
+
+<details>
+
+```
+     TcpTape        |      Server                |    Client
+                    | S$ nc -nvlp 1235           |
+                    | Listening on 0.0.0.0 1235  |
+TT$ tcptape proxy \ |                            |
+   127.0.0.1:1234 \ |                            |
+   127.0.0.1:1235 \ |                            |
+   qqq.tape         |                            |
+Proxy listening on  |                            |
+   127.0.0.1:1234   |                            |
+                    |                            | C$ nc 127.0.0.1 1234
+Accepted client     |                            |
+    connection      |                            |
+Connected to server | Connection received        |
+  at 127.0.0.1:1235 |    on 127.0.0.1 33614      |
+                    | qqq                        |>qqq
+                    | www                        |>www
+                    |>123                        | 123
+                    |>456                        | 456
+                    |                            | ^C
+Client-to-server    |                            |
+   direction closed |                            |
+Server-to-client    |                            |
+   direction closed |                            |
+Proxy connection    |                            |
+    closed          |                            |
+TT$                 | S$                         | C$
+
+TT$ tcptape server \|                            |
+  127.0.0.1:1234 \  |                            |
+  qqq.tape          |                            |
+ Server listening   |                            | 
+ on 127.0.0.1:1234  |                            |
+                    |                            |
+ Accepted connection|                            | C$ nc 127.0.0.1 1234
+from 127.0.0.1:37114|                            |
+                    |                            |>qqq
+                    |                            |>www
+                    |                            | 123
+                    |                            | 456
+                    |                            | ^C
+                    |                            |
+ Accepted connection|                            | C$ nc 127.0.0.1 1234
+from 127.0.0.1:37128|                            |>qqq
+                    |                            |>TTT
+Assertion failed:   |                            | 
+received data mism  |                            |
+Expected (4 bytes): |                            |
+7777770a            |                            | 
+Received (4 bytes): |                            |
+5454540a            |                            |
+Error handling co   |                            |
+                    |                            |>yyy 
+                    |                            | C$
+^C                  |                            |
+TT$                 |                            |
+                    | S$ nc -nvlp 1235           |
+                    | Listening on 0.0.0.0 1235  |
+TT$ tcptape client \|                            |
+  127.0.0.1:1235 \  |                            |
+  qqq.tape          |                            |
+Connected to        | Connection received        |
+    127.0.0.1:1235  |    on 127.0.0.1 54292      |
+                    | qqq                        |
+                    | www                        |
+                    |>123                        |
+                    |>456                        |
+TT$                 | S$                         |
+                    +----------------------------+-----------------------
+TT$ tcptape describe qqq.tape
+0: NOOP
+1: DELAY (127343ms)
+2: CLIENT_TO_SERVER (4 bytes)
+3: DELAY (5000ms)
+4: CLIENT_TO_SERVER (4 bytes)
+5: DELAY (103096ms)
+6: SERVER_TO_CLIENT (4 bytes)
+7: DELAY (1307ms)
+8: SERVER_TO_CLIENT (4 bytes)
+9: DELAY (4176ms)
+10: CLIENT_TO_SERVER_EOF
+11: SERVER_TO_CLIENT_EOF
+```
+
+</details>
 
 ## Installation
 
@@ -50,7 +139,7 @@ Commands:
 ```
 Usage: tcptape proxy <listen> <connect> <file>
 
-Proxy TCP traffic of a single TCP session from an accepted socekt to a connected socket
+Proxy TCP traffic of a single TCP session from an accepted socket to a connected socket
 
 Positional Arguments:
   listen            socket address to listen on
