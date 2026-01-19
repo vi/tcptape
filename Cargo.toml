@@ -1,0 +1,18 @@
+[package]
+name = "tcptape"
+version = "0.1.0"
+edition = "2021"
+description = "Record and replay TCP traffic for mock/snapshot testing"
+keywords = ["tcp", "testing", "mock", "snapshot", "proxy"]
+categories = ["development-tools::testing", "network-programming"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/vi/tcptape"
+
+[dependencies]
+tokio = { version = "1", features = ["time", "net", "sync", "rt", "io-util", "macros"] }
+argh = "0.1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features=false, features = ["std", "fmt", "smallvec"] }
+hex = "0.4"
+similar = "2"
